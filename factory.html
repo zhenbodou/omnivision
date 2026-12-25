@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,15 +192,13 @@
 </div>
 <p>假设相机每秒拍 2 件，单个会话每件需要 0.8 秒。每秒能处理 1 ÷ 0.8 = 1.25 件。一分钟积压约 45 件。把队列改成 1000 只能延迟溢出。第一件工程决策是把输入速率、最长等待和拒收策略写在一起。本书用两个名额演示有界并发，具体数值要在目标设备上重测。</p>
 <h2 id="另建一份你能交付的代码"><a class="header" href="#另建一份你能交付的代码">另建一份你能交付的代码</a></h2>
-<p>保留前面的 <code>my-detector</code> 做对照。在仓库根目录或离线包的 practice 目录工作。使用 Linux、Bash 和附录环境，验收客户端另需 Node.js 22 或 24。先检查两个模型的使用条件。默认练习只在回环地址运行，未经许可不分发模型或交付含有相关模型的服务。</p>
+<p>保留前面的 <code>my-detector</code> 做对照。在工作台创建的根目录继续。使用 Linux、Bash 和附录环境，验收客户端另需 Node.js 22 或 24。先检查两个模型的使用条件。默认练习只在回环地址运行，未经许可不分发模型或交付含有相关模型的服务。</p>
 <pre><code class="language-bash">node -v
 ls models/{auto.onnx,auto.txt,model_quantized.onnx,tokenizer.json,manifest.json}
 ls runtime/libonnxruntime.so.1.22.1 assets/{desk,street,tools}.jpg
-mkdir -p factory/{src,tests,apps/server/src}
-cp Cargo.lock factory/
-cp apps/server/Cargo.lock factory/apps/server/
+ls factory/Cargo.lock factory/apps/server/Cargo.lock
 </code></pre>
-<p>在 factory 里需要两份清单。第一份描述可被不同业务调用的算法库。第二份让网络服务独立编译。前面写的算法还会遇到，重点观察每一个假设怎样变成返回错误、可测接口和资源限制。为了能在写完后逐字比对，我们沿用主工程的包名、文件布局和两份锁文件，省去 CLI。<strong>代码块标题写创建就新建，写追加就接在同一个文件末尾</strong>，不要把标题粘进源码。</p>
+<p>工作台已经准备好两个目录及各自的锁文件。现在亲手写两份清单。第一份描述可被不同业务调用的算法库。第二份让网络服务独立编译。前面写的算法还会遇到，重点观察每一个假设怎样变成返回错误、可测接口和资源限制。为了能在写完后逐字比对，我们沿用主工程的包名、文件布局和两份锁文件，省去 CLI。<strong>代码块标题写创建就新建，写追加就接在同一个文件末尾</strong>，不要把标题粘进源码。</p>
 <p><strong>创建 <code>factory/Cargo.toml</code></strong></p>
 <pre><code class="language-toml">[workspace]
 resolver = "3"
@@ -316,6 +314,8 @@ tower={version="0.5",features=["util"]}
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

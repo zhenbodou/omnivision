@@ -42,3 +42,10 @@ html body, .content main, .menu-title, .sidebar, .lab select, .searchresults {
 .content code,.content pre,code {
   font-family: "Source Code Pro",Consolas,"Book Han",monospace;
 }
+#vision-workshop {border:1px solid var(--table-border-color);padding:1.1em;border-radius:12px;margin:1.3em 0}
+#vision-workshop select,#vision-workshop button {font:inherit;display:block;max-width:100%;box-sizing:border-box;padding:.5em .7em;border-radius:7px;margin:.4em 0 .7em}
+#vision-workshop select {width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--table-border-color)}
+#vision-workshop button {background:#096c61;color:white;cursor:pointer;border:none}
+#vision-workshop button:disabled {opacity:.65}
+#file-output {display:block;max-height:26em;font: .88em/1.65 monospace;white-space:pre;overflow:auto;padding:1em;background:var(--quote-bg)}
+#write-status {font-weight:bold;display:block}

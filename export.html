@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -175,47 +175,170 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="yoloe-无提示模型导出与对照"><a class="header" href="#yoloe-无提示模型导出与对照">YOLOE 无提示模型导出与对照</a></h1>
-<p>这里使用 <a href="https://docs.ultralytics.com/models/yoloe/">Ultralytics YOLOE</a> 的 <a href="https://github.com/ultralytics/assets/releases/download/v8.3.0/yoloe-11s-seg-pf.pt">yoloe-11s-seg-pf.pt</a>，源权重来自 assets v8.3.0。采用内置 4585 项词表的无提示模式，类别受候选词表约束。上游 AGPL-3.0，需按使用方式独立核对<a href="https://www.ultralytics.com/license">许可条件</a>，闭源产品默认不打包该权重及派生 ONNX。</p>
-<p>在仓库根目录操作。这里的 Python 环境仅供离线导出和精度对照，Rust CLI 运行时不调用 Python。本机验证使用 Linux x86_64、Python 3.10、CPU。建议隔离安装。</p>
-<pre><code class="language-bash">python3.10 -m venv /tmp/omnivision-export
-source /tmp/omnivision-export/bin/activate
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu torchvision==0.22.1+cpu
-python -m pip install numpy==1.26.4 onnx==1.17.0 opencv-python-headless==4.11.0.86 matplotlib scipy psutil requests pyyaml polars py-cpuinfo tqdm
-python -m pip install --no-deps ultralytics==8.3.228 ultralytics-thop==2.2.6
-scripts/export_auto.sh
-sha256sum models/{yoloe-11s-seg-pf.pt,auto.onnx,auto.txt}
+                        <h1 id="yoloe-离线导出与许可"><a class="header" href="#yoloe-离线导出与许可">YOLOE 离线导出与许可</a></h1>
+<p>只要在第 10 课运行 <code>bash scripts/prepare.sh both</code> 即可。上游 <a href="https://github.com/ultralytics/assets/releases/download/v8.3.0/yoloe-11s-seg-pf.pt">YOLOE 权重</a> 按 AGPL-3.0 处理，使用前核对<a href="https://www.ultralytics.com/license">许可条件</a>。仅走开放词汇路径时使用 open。Grounding DINO 社区模型使用 Apache-2.0，ONNX Runtime 使用 MIT。正式交付前检查第三方组件声明。</p>
+<h2 id="1统一入口"><a class="header" href="#1统一入口">1．统一入口</a></h2>
+<p>在浏览器创建的目录中已经有下面这些文件。check 只核对书页提供的图片。open 再准备 CPU 推理库和量化模型。both 增加 YOLOE 的离线转换。所有真实推理都在本地完成，Python 只在导出和生成参考结果时使用。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# 学习目录内执行。仅在本机离线转换 YOLOE 时使用 Python。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mode=${1:-check}
+case "$mode" in check|open|both) ;; *) echo '参数需为 check、open 或 both'; exit 2;; esac
+sha256sum -c assets/SHA256SUMS
+if [[ "$mode" == check ]]; then
+    echo '图片已就绪。书中第 10 课再准备推理环境。'
+    exit 0
+fi
+if [[ -d factory ]]; then
+    for dir in assets models runtime; do
+        if [[ ! -e factory/$dir &amp;&amp; ! -L factory/$dir ]]; then ln -s "../$dir" "factory/$dir"; fi
+    done
+fi
+bash scripts/models.sh
+if [[ "$mode" == both ]]; then
+    if [[ ! -f models/auto.onnx || ! -f models/auto.txt || ! -f results/street-reference.json ]]; then
+        if [[ ! -x .export/bin/python ]]; then python3.10 -m venv .export; fi
+        export PATH="$PWD/.export/bin:$PATH"
+        if [[ ! -f .export/.installed ]]; then
+            python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu torchvision==0.22.1+cpu
+            python -m pip install numpy==1.26.4 onnx==1.17.0 opencv-python-headless==4.11.0.86 matplotlib scipy psutil requests pyyaml polars py-cpuinfo tqdm
+            python -m pip install --no-deps ultralytics==8.3.228 ultralytics-thop==2.2.6
+            touch .export/.installed
+        fi
+        if [[ ! -f models/auto.onnx || ! -f models/auto.txt ]]; then bash scripts/export_auto.sh; fi
+        bash scripts/export_auto.sh --reference assets/street.jpg
+    fi
+    echo 'a50a1bd0f7be7c11b3b5f8ffc43e274f25d0e9027f6d97200793b76090c1547b  models/auto.onnx' | sha256sum -c -
+    echo '1a6c943dd251993770e7cf6fed23a38b7ac068f4c8fbc7a0db85cbe0fe5221b3  models/auto.txt' | sha256sum -c -
+fi
+echo '模型准备完毕'
 </code></pre>
-<p>脚本下载官方权重并在反序列化前核验 SHA256。导出运行 ONNX checker。当前环境两次独立导出 ONNX 及类别文本摘要一致。不同软件版本或平台可能改变导出字节，出现差异应先复核来源与数值。</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>文件</th><th>SHA256</th></tr>
-</thead>
-<tbody>
-<tr><td>yoloe-11s-seg-pf.pt</td><td>292bdf157a9ec7315f34b567cb93467c5043cd1889a1cc18abbfdeb88d7a948d</td></tr>
-<tr><td>auto.onnx</td><td>a50a1bd0f7be7c11b3b5f8ffc43e274f25d0e9027f6d97200793b76090c1547b</td></tr>
-<tr><td>auto.txt</td><td>1a6c943dd251993770e7cf6fed23a38b7ac068f4c8fbc7a0db85cbe0fe5221b3</td></tr>
-</tbody>
-</table>
-</div>
-<p>ONNX opset 17，静态输入 images 为 FP32 RGB NCHW [1,3,640,640]，等比缩放，居中填充 114，除以 255。导出包装器将每个位置的类别概率取最大值及对应下标。output0 为 [1,38,8400]，各通道依次是 cx、cy、宽、高、最大类别概率、零起类别编号、32 个掩码系数。坐标单位为输入平面像素。output1 为 [1,32,160,160] 掩码原型。图内没有 NMS，单标签输出不保留同一位置所有类别分数。静态导出按上游实现将 LRPC 置信度门限置零，PyTorch 非导出路径可能提前过滤候选。</p>
-<h2 id="结果对照"><a class="header" href="#结果对照">结果对照</a></h2>
-<p>先准备 assets/street.jpg、编译好的 Rust CLI 和 ONNX Runtime。使用同一份源图及权重，阈值 0.25、分类别 NMS IoU 0.5。按参考得分从高到低一对一匹配同类且 IoU ≥ 0.5 的最大重叠项。</p>
-<pre><code class="language-bash">target/release/omnivision detect --image assets/street.jpg --output results/street
-scripts/export_auto.sh --reference assets/street.jpg
-python scripts/export_compare.py results/street-reference.json results/street/result.json &gt; results/street-comparison.json
+<h2 id="2运行库和文字模型"><a class="header" href="#2运行库和文字模型">2．运行库和文字模型</a></h2>
+<p>程序从固定版本的 wheel 中取出动态库，再校验库本身。分词器和模型来自同一版本。摘要不符时停止，不能为了让校验通过而改动清单。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# Linux x86_64，仅解包运行库。不会安装 Python 或 Ultralytics。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p models runtime
+check(){ echo "$1  $2" | sha256sum --check --status; }
+fetch(){
+ local url=$1 dst=$2 sha=$3
+ if [[ -f "$dst" ]];then check "$sha" "$dst" || { echo "已有文件摘要异常，拒绝覆盖 $dst" &gt;&amp;2; exit 1; }; return; fi
+ curl -fL --http1.1 --retry 5 --retry-all-errors -C - "$url" -o "$dst.part"
+ check "$sha" "$dst.part"
+ mv "$dst.part" "$dst"
+}
+lib=runtime/libonnxruntime.so.1.22.1
+if [[ ! -f "$lib" ]];then
+ fetch https://files.pythonhosted.org/packages/87/9d/45a995437879c18beff26eacc2322f4227224d04c6ac3254dce2e8950190/onnxruntime-1.22.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl runtime/ort.whl b0c37070268ba4e02a1a9d28560cd00cd1e94f0d4f275cbef283854f861a65fa
+ unzip -jo runtime/ort.whl '*libonnxruntime.so.1.22.1' -d runtime
+fi
+check ad9665887025474170d3e71cd28021e7e811c5bf201bc365f953e34a2c4989cc "$lib"
+base=https://huggingface.co/onnx-community/grounding-dino-tiny-ONNX/resolve/ff690b0a8050566c290287545bd059350f3e9096
+fetch "$base/tokenizer.json" models/tokenizer.json d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
+fetch "$base/onnx/model_quantized.onnx" models/model_quantized.onnx 70bf2d3310d1ae73769c96a71e00cbf2861eb33a1f4d97d84a108a7bf02c03c9
+echo 'CPU 运行库和 Grounding DINO 校验成功。无提示模式还需执行书中 YOLOE 转换。'
+</code></pre>
+<h2 id="3无提示检测的模型转换"><a class="header" href="#3无提示检测的模型转换">3．无提示检测的模型转换</a></h2>
+<p>只从指定发布版本获取权重，反序列化前再次核对 SHA256。设置离线环境变量防止转换过程中临时引入其他权重。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# 仅用于离线转换；Ultralytics AGPL-3.0，闭源集成前须独立评估授权。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p models
+weights=models/yoloe-11s-seg-pf.pt
+if [[ ! -f "$weights" ]]; then
+    curl -fL --retry 4 -o "$weights.part" \
+        https://github.com/ultralytics/assets/releases/download/v8.3.0/yoloe-11s-seg-pf.pt
+    echo "292bdf157a9ec7315f34b567cb93467c5043cd1889a1cc18abbfdeb88d7a948d  $weights.part" | sha256sum -c -
+    mv "$weights.part" "$weights"
+fi
+export YOLO_AUTOINSTALL=false
+export YOLO_OFFLINE=true
+export YOLO_CONFIG_DIR="${YOLO_CONFIG_DIR:-$PWD/models/.yolo}"
+mkdir -p "$YOLO_CONFIG_DIR"
+python scripts/export_auto.py "$weights" "$@"
+</code></pre>
+<p>网络原来的分类部分很大。TopLabel 针对每个位置选出最大分数及类别编号，把输出变成四个坐标、一个分数、一个类别和三十二个掩码系数。共 38 个通道，与第 11 课的解码器一致。reference 分支在原始权重上执行同图预测，独立生成第 21 课的对照数据。</p>
+<pre><code class="language-python">"""离线导出及官方推理对照。仅加载已核对摘要的官方 YOLOE 权重。"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
 
-# 给两条路径完全相同的 640×640 无损输入，隔离 JPEG 解码与缩放差异
-ffmpeg -loglevel error -i assets/street.jpg -vf 'scale=640:640:force_original_aspect_ratio=decrease,pad=640:640:(ow-iw)/2:(oh-ih)/2:color=0x727272' results/parity.png
-target/release/omnivision detect --image results/parity.png --output results/parity
-scripts/export_auto.sh --reference results/parity.png
-python scripts/export_compare.py results/parity-reference.json results/parity/result.json &gt; results/parity-comparison.json
+import onnx
+import torch
+from ultralytics import YOLOE
+
+SHA = "292bdf157a9ec7315f34b567cb93467c5043cd1889a1cc18abbfdeb88d7a948d"
+
+
+class TopLabel(torch.nn.Module):
+    """保留每个位置的最佳类别及其分数，符合默认单标签 NMS 的输入语义。"""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, images):
+        prediction, proto = self.model(images)
+        scores, ids = prediction[:, 4:-32].max(dim=1, keepdim=True)
+        return torch.cat((prediction[:, :4], scores, ids.float(), prediction[:, -32:]), dim=1), proto
+
+
+def export(weights):
+    model = YOLOE(weights).model.float().eval()
+    model.fuse(verbose=False)
+    head = model.model[-1]
+    head.export, head.format, head.dynamic = True, "onnx", False
+    labels = [model.names[i] for i in range(len(model.names))]
+    assert head.nc == len(labels)
+    wrapper = TopLabel(model).eval()
+    sample = torch.zeros(1, 3, 640, 640)
+    output, proto = wrapper(sample)
+    assert output.shape == (1, 38, 8400) and proto.shape == (1, 32, 160, 160)
+    output_path = Path("models/auto.onnx")
+    output_path.parent.mkdir(exist_ok=True)
+    torch.onnx.export(wrapper, sample, str(output_path), opset_version=17, dynamo=False,
+                      input_names=["images"], output_names=["output0", "output1"])
+    onnx.checker.check_model(str(output_path))
+    output_path.with_suffix(".txt").write_text("\n".join(labels) + "\n", encoding="utf-8")
+    print(len(labels), "labels,", output_path)
+
+
+@torch.no_grad()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("weights", type=Path)
+    parser.add_argument("--reference", type=Path)
+    args = parser.parse_args()
+    if hashlib.sha256(args.weights.read_bytes()).hexdigest() != SHA:
+        raise ValueError("YOLOE-11s-seg-pf 权重摘要不匹配")
+    torch.set_num_threads(4)
+    if args.reference:
+        result = YOLOE(args.weights).predict(source=str(args.reference), imgsz=640, rect=False,
+                                              conf=0.25, iou=0.5, device="cpu", agnostic_nms=False)[0]
+        rows = [{"label": result.names[int(cls)], "class_id": int(cls), "confidence": conf,
+                 "bbox": [x1, y1, x2, y2]} for x1, y1, x2, y2, conf, cls in result.boxes.data.tolist()]
+        path = Path("results") / (args.reference.stem + "-reference.json")
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(rows, indent=2) + "\n")
+        print(path)
+    else:
+        export(args.weights)
+
+
+if __name__ == "__main__":
+    main()
 </code></pre>
-<p>原 JPEG 改为双线性缩放后，Rust 与官方实现各输出 13 框，13 对全部匹配，均值 IoU 0.997121，平均绝对分差 0.001439。</p>
-<p>作为改动前的基线，原 JPEG 上官方实现得到 13 框，Rust 使用 image Triangle 缩放得到 15 框。匹配 12 对，均值 IoU 0.976765，平均绝对分差 0.028295。参考方独有 tour bus，Rust 方多出 road、chinese tower、family car 各一框。固定输入 PNG 上双方各 13 框且全部匹配，最小 IoU 0.99999893，最大绝对分差小于 0.00000257。双线性缩放显著改善了本图一致性，剩余 JPEG 解码和插值舍入差异尚未独立量化。这里衡量的是两条实现路径的一致性，没有人工真值，不能推导 mAP 或掩码精度。</p>
-<h2 id="用课堂程序检查这份导出"><a class="header" href="#用课堂程序检查这份导出">用课堂程序检查这份导出</a></h2>
-<p>在导出环境中运行 <code>bash scripts/export_auto.sh --reference assets/street.jpg</code>，就能得到课内 parity 需要的参考数据。再执行第二十一课的 paint 和 parity。上面的 target/release/omnivision 命令属于原仓库工程版，独立练习包也可以在其根目录编译这个工程版。</p>
+<h2 id="4模型清单"><a class="header" href="#4模型清单">4．模型清单</a></h2>
+<pre><code class="language-json">[
+{"name":"YOLOE-11s-seg-pf","version":"v8.3.0-assets","mode":"auto","path":"models/auto.onnx","sha256":"a50a1bd0f7be7c11b3b5f8ffc43e274f25d0e9027f6d97200793b76090c1547b","auxiliary":"models/auto.txt","auxiliary_sha256":"1a6c943dd251993770e7cf6fed23a38b7ac068f4c8fbc7a0db85cbe0fe5221b3","license":"AGPL-3.0","input":"images FP32 RGB 1x3x640x640 /255","output":"output0 1x38x8400; output1 mask prototypes"},
+{"name":"Grounding DINO Tiny quantized","version":"ff690b0a8050566c290287545bd059350f3e9096","mode":"open-vocabulary","path":"models/model_quantized.onnx","sha256":"70bf2d3310d1ae73769c96a71e00cbf2861eb33a1f4d97d84a108a7bf02c03c9","auxiliary":"models/tokenizer.json","auxiliary_sha256":"d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66","license":"Apache-2.0","input":"pixel_values FP32 1x3x800x800 ImageNet; pixel_mask input_ids attention_mask token_type_ids int64","output":"logits pred_boxes"}
+]
+</code></pre>
+<p>不同导出环境可能改变模型字节。摘要不同要先查版本、来源和同图推理差异，不要绕过检查。</p>
 
                     </main>
 
@@ -269,6 +392,8 @@ python scripts/export_compare.py results/parity-reference.json results/parity/re
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

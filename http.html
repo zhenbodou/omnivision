@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,34 +176,25 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="26-读懂-http-服务与背压"><a class="header" href="#26-读懂-http-服务与背压">26　读懂 HTTP 服务与背压</a></h1>
-<p><strong>目标</strong>　把一张图片从客户端送进一个长期运行的模型会话。你会观察三类结果：成功、缺少凭证和任务繁忙。本课使用已经存在的工程版服务，便于研究哪些工作不能塞进一个模型函数。</p>
+<p><strong>目标</strong>　把一张图片从客户端送进一个长期运行的模型会话。你会观察三类结果：成功、缺少凭证和任务繁忙。先推演请求，再写客户端。第 34 课服务写好后再发请求。</p>
 <h2 id="1单次请求要经历什么"><a class="header" href="#1单次请求要经历什么">1．单次请求要经历什么</a></h2>
 <pre><code class="language-text">本机 HTTP → 鉴权与请求编号 → 尝试拿许可 → 解析 multipart
         → 受限阻塞线程 → 解码 → 会话锁 → 推理 → JSON
 </code></pre>
 <p>假如每次请求重新加载 DINO，同一份模型会被反复读入，内存和响应时间都难控制。所以应用启动时先加载并预热。服务端通过一个互斥锁管理每种模式的 Engine。锁的意义在第十七课已经见过，单个会话推理需要独占借用。</p>
-<h2 id="2自己发一次请求"><a class="header" href="#2自己发一次请求">2．自己发一次请求</a></h2>
-<p>在同一个 Bash 终端操作。先确保 8787 端口空闲。临时令牌只在本机练习中使用，不要写进书、日志或仓库。</p>
-<pre><code class="language-bash">export OMNIVISION_TOKEN="$(openssl rand -hex 32)"
-export OMNIVISION_MODES=open-vocabulary
-bash scripts/start.sh &amp;
-server_pid=$!
+<h2 id="2先写客户端"><a class="header" href="#2先写客户端">2．先写客户端</a></h2>
+<p>若已从工作台生成本课，直接检查已有文件。手写时在根目录新建 <code>scripts/request.sh</code>，写入下面内容。当前阶段只做语法检查，稍后才启动服务。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+set -eu
+base="http://127.0.0.1:$OMNIVISION_PORT"
+curl --noproxy '*' -fsS "$base/health/ready" -w '%{http_code}\n'
+curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' "$base/api/v1/models"
+curl --noproxy '*' -fsS -H "Authorization: Bearer $OMNIVISION_TOKEN" -F image=@assets/tools.jpg -F classes=pliers,wrench,scissors "$base/api/v1/detect/open-vocabulary"
+curl --noproxy '*' -fsS -H "Authorization: Bearer $OMNIVISION_TOKEN" "$base/metrics"
 </code></pre>
-<p>看到服务报告已监听 127.0.0.1:8787 再继续。如果程序已经报错退出，先处理错误，不要继续向该端口发送图片。</p>
-<pre><code class="language-bash">base=http://127.0.0.1:8787
-curl -fsS "$base/health/ready"
-curl -i "$base/api/v1/models"
-curl -fsS -H "Authorization: Bearer $OMNIVISION_TOKEN" -F image=@assets/tools.jpg -F classes=pliers,wrench,scissors "$base/api/v1/detect/open-vocabulary"
-curl -fsS -H "Authorization: Bearer $OMNIVISION_TOKEN" "$base/metrics"
-</code></pre>
-<p>第一个请求检查就绪状态。第二个省去凭证，应返回 401。第三个用表单上传，@ 表示读取本地文件，classes 是普通字符串。输出里的 request_id 可用来匹配日志。第四个返回计数和耗时。只执行上述一个认证成功的检测请求时，推理请求总数应为 1。</p>
-<p>用完在同一终端关闭自己启动的进程。</p>
-<pre><code class="language-bash">kill -INT "$server_pid"
-wait "$server_pid"
-unset OMNIVISION_TOKEN
-</code></pre>
+<p>执行 <code>bash -n scripts/request.sh</code>。没有输出表示语法检查通过。第一条请求应返回 200，第二条故意省略凭证，应为 401。第三条上传图片和目标名称，第四条读取统计数据。把这份预测记下来，在第 34 课验证。</p>
 <h2 id="3看源码时带着两个问题"><a class="header" href="#3看源码时带着两个问题">3．看源码时带着两个问题</a></h2>
-<p>打开 <code>apps/server/src/main.rs</code>。在 infer 里先找 <code>try_acquire_owned</code>，再找 <code>spawn_blocking</code>。下面摘录的是工程代码片段，无需在课堂工程里新建文件。</p>
+<p>在 infer 里先找 <code>try_acquire_owned</code>，再找 <code>spawn_blocking</code>。下面摘录的是工程代码片段，无需在课堂工程里新建文件。</p>
 <pre><code class="language-rust ignore">) -&gt; Result&lt;DetectionResult, Failure&gt; {
     let permit = app.slots.clone().try_acquire_owned().map_err(|e| match e {
         tokio::sync::TryAcquireError::Closed =&gt; (Code::SERVICE_UNAVAILABLE, "draining"),
@@ -231,8 +222,8 @@ unset OMNIVISION_TOKEN
         let result = if segment {
             engine.segment(&amp;image)</code></pre>
 <p><strong>为什么许可跟着阻塞任务走？</strong> 30 秒的请求超时不保证底层运算已经停止。若客户端离开就提前释放许可，后续请求会误以为有空闲资源。让许可随实际计算完成再释放，可以限制未完成的工作。代价是短时间内可能持续出现繁忙响应。</p>
-<h2 id="4验证失败路径"><a class="header" href="#4验证失败路径">4．验证失败路径</a></h2>
-<pre><code class="language-bash">cargo test --locked --manifest-path apps/server/Cargo.toml validation_and_busy
+<h2 id="4在第-35-课写完测试后验证失败路径"><a class="header" href="#4在第-35-课写完测试后验证失败路径">4．在第 35 课写完测试后验证失败路径</a></h2>
+<pre><code class="language-bash">cargo test --locked --manifest-path factory/apps/server/Cargo.toml validation_and_busy
 </code></pre>
 <p>该测试先构造空类别，再占住可用许可，检查 422、429 和损坏图像。服务另限制表单大小 8 MiB 和单边 4096 像素。超时要看 HTTP 响应和实际运算两个时间范围。默认只有本机回环监听，不能直接向公网开放。</p>
 <p><strong>作业</strong>　比较空结果、401、429 和 503。哪些该调整模型，哪些应该处理客户端？</p>
@@ -290,6 +281,8 @@ unset OMNIVISION_TOKEN
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

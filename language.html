@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -504,8 +504,8 @@ fn dynamic_vocabulary() -&gt; Result&lt;()&gt; {
 <pre><code class="language-bash">cargo test --locked --manifest-path factory/Cargo.toml
 cargo test --release --locked --manifest-path factory/Cargo.toml --no-run
 </code></pre>
-<p>Cargo 运行测试时默认把当前目录切到对应包根目录。运行库和模型还在外层，所以在 Linux 下先建立资源链接。下面只在首次执行，若显示已存在，先用 readlink 核对目标。</p>
-<pre><code class="language-bash">for dir in assets models runtime; do ln -s "../$dir" "factory/$dir"; done
+<p>Cargo 运行测试时默认把当前目录切到对应包根目录。运行库和模型还在外层，所以准备脚本会在 Linux 上为测试建立三个相对链接。用下面的命令检查。</p>
+<pre><code class="language-bash">ls -ld factory/{assets,models,runtime}
 cargo test --release --locked --manifest-path factory/Cargo.toml -- --include-ignored --test-threads=1
 </code></pre>
 <p>普通测试检查几何、抑制和错误摘要。带 include-ignored 的命令才会进入真实会话。逐个找出公交车得分、掩码面积、桌面显示器以及切换到钳子的断言。若出现 missing tokenizer，先检查相对路径和链接，再检查模型清单。不要把测试改成空数组也能通过。</p>
@@ -562,6 +562,8 @@ cargo test --release --locked --manifest-path factory/Cargo.toml -- --include-ig
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

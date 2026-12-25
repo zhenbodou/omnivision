@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -177,7 +177,7 @@
                     <main>
                         <h1 id="40-写一条失败就停的发布流水线"><a class="header" href="#40-写一条失败就停的发布流水线">40　写一条失败就停的发布流水线</a></h1>
 <h2 id="让一条命令跑完技术验收"><a class="header" href="#让一条命令跑完技术验收">让一条命令跑完技术验收</a></h2>
-<p>工作目录仍为仓库根目录，使用 Linux 上的 Bash、flock、sha256sum、openssl、curl、Node 24 和带 fmt、clippy 的 Rust。按第 31 课建好三个资源链接。使用默认 Cargo 输出目录，先取消自定义 <code>CARGO_TARGET_DIR</code>。不要在已有现场流量的机器上运行。验收占用 18787 至 18789，要求批准的模型和配置在整轮测试中保持只读。</p>
+<p>工作目录仍为工作台创建的根目录，使用 Linux 上的 Bash、flock、sha256sum、openssl、curl、Node 24 和带 fmt、clippy 的 Rust。按第 31 课建好三个资源链接。使用默认 Cargo 输出目录，先取消自定义 <code>CARGO_TARGET_DIR</code>。不要在已有现场流量的机器上运行。验收占用 18787 至 18789，要求批准的模型和配置在整轮测试中保持只读。</p>
 <p><strong>创建 <code>factory/release.sh</code></strong></p>
 <pre><code class="language-bash">#!/usr/bin/env bash
 # 只做候选版本验收，不更新现场入口。
@@ -301,6 +301,8 @@ RUNS=5 P95_MS=30000 bash factory/release.sh factory/desk.json
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

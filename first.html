@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,24 +176,18 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="02-从空目录建立工程"><a class="header" href="#02-从空目录建立工程">02　从空目录建立工程</a></h1>
-<p><strong>今天要做到</strong>　让自己的程序打印出一行文字。即使模型没下载，你也能完成这个检查。</p>
-<h2 id="1找到工作目录"><a class="header" href="#1找到工作目录">1．找到工作目录</a></h2>
-<p>终端是输入命令的窗口。命令下面出现的文字是输出，不需要再输一遍。打开 Bash，在本机执行：</p>
-<pre><code class="language-bash"># 在项目根目录或解压后的 practice 目录打开终端
-pwd
-ls Cargo.toml course models assets
+<p><strong>本课目标</strong>　亲手写出第一段 Rust，确认编译器运行的是你刚写的文件。</p>
+<h2 id="1准备工作目录"><a class="header" href="#1准备工作目录">1．准备工作目录</a></h2>
+<p>打开<a href="studio.html">书内工作台</a>，选“从零手写”，在电脑上选择一个空目录。只需创建一次。已经在工作台生成过工程的读者直接进入那个目录。下面所有命令都在这里运行。</p>
+<pre><code class="language-bash">pwd
+ls my-detector scripts models assets
 rustc --version
 cargo --version
+bash scripts/prepare.sh check
 </code></pre>
-<p><code>cd</code> 切换目录，<code>pwd</code> 打印当前路径，<code>ls</code> 列出文件。操作前请确认终端所在目录。缺少 Rust 时先看<a href="help.html">附录</a>。你要在项目根目录同时看到 course、assets 和 models。<strong>本书后面一直停留在这个目录。</strong></p>
-<h2 id="2准备自己的练习本"><a class="header" href="#2准备自己的练习本">2．准备自己的练习本</a></h2>
-<p>只在第一次执行下面的命令。第一条如果提示已存在就停下，先看里面是否已有练习，避免覆盖。</p>
-<pre><code class="language-bash">mkdir my-detector
-mkdir my-detector/src my-detector/examples
-touch my-detector/src/lib.rs
-cp course/Cargo.lock my-detector/Cargo.lock
-</code></pre>
-<p>用编辑器打开项目。右键 my-detector 新建 Cargo.toml，文件名大小写要一致。将下面的内容放进去，保存。复制锁文件是为了和书里使用同一套依赖版本。</p>
+<p>pwd 显示你在哪里，ls 列出内容。若看不到 my-detector，请先回到工作台选择的目录。找不到 rustc 时看<a href="help.html">环境检查</a>。</p>
+<h2 id="2写工程清单"><a class="header" href="#2写工程清单">2．写工程清单</a></h2>
+<p>打开编辑器中的 my-detector 目录。src/lib.rs 目前为空，examples 用于每课的小程序。工作台已经写好 Cargo.lock，它记录这次验证使用的依赖版本。打开工作台的文件下拉框就能查看它。现在自己新建 Cargo.toml，注意大写 C。若已选按课生成，直接对照已有内容即可。</p>
 <p><strong>新建 <code>my-detector/Cargo.toml</code></strong></p>
 <pre><code class="language-toml">[workspace]
 resolver = "3"
@@ -236,11 +230,11 @@ font8x8 = "0.3"
 }</code></pre>
 <pre><code class="language-bash">cargo run --release --locked --manifest-path my-detector/Cargo.toml --example hello
 </code></pre>
-<p>首次编译需要下载依赖或使用本机缓存。完成后，找到最后一行“开始检测练习”。若运行结果与文件不同，用 pwd 和 <code>cat my-detector/examples/hello.rs</code> 检查是否误改了 course 中的参考文件。</p>
+<p>首次编译需要下载依赖或使用本机缓存。完成后，找到最后一行“开始检测练习”。若输出与预期不一致，运行 pwd 和 cat my-detector/examples/hello.rs 检查是否在正确目录。</p>
 <h3 id="为什么命令这么长"><a class="header" href="#为什么命令这么长">为什么命令这么长</a></h3>
 <p><code>cargo run</code> 会先编译再执行。<code>--release</code> 开启优化，后面处理百万像素时差别很明显。<code>--locked</code> 防止悄悄改变依赖。<code>--manifest-path</code> 指明你刚写的工程。<code>--example hello</code> 选择 examples/hello.rs。<code>fn main()</code> 是程序起点；<code>println!</code> 会向终端写一行，括号里的文字需要英文双引号。</p>
 <p><strong>验收</strong>　试着把命令最后的 hello 改为 hello2。读报错中的可用目标，改回正确名称。如果你运行到了根项目的 omnivision，重点检查是否漏写了 manifest-path。</p>
-<details><summary>以后换终端怎样继续？</summary>重新进入项目根目录，用 pwd 确认。打开上次的文件。在中途遇到代码差异，可以运行 diff -u course/examples/hello.rs my-detector/examples/hello.rs。没有输出表示两份文件相同。</details>
+<p>以后换终端只需要打开同一个目录。想看完整答案，在<a href="studio.html">工作台</a>选择第 2 课的 hello.rs。</p>
 <h2 id="4每课结束时检查自己的进度"><a class="header" href="#4每课结束时检查自己的进度">4．每课结束时，检查自己的进度</a></h2>
 <pre><code class="language-bash">bash scripts/lesson.sh 02
 </code></pre>
@@ -299,6 +293,8 @@ font8x8 = "0.3"
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

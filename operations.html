@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,34 +179,30 @@
 <h2 id="先区分三类证据"><a class="header" href="#先区分三类证据">先区分三类证据</a></h2>
 <p>本机一次 CPU 演练，街景五次串行客户端测量约为 528、531、538、545、617 毫秒，八个并发小请求里六个返回 429。另一次桌面图评测，五个目标里命中一个、误报一个、漏掉四个。这几行数字支持的结论是限流可观察、样本存在明显漏检。它们不能用于承诺目标产线的吞吐和准确率。</p>
 <p>给同事的交付物至少包括版本清单、模型许可批准、运行说明、业务标注规范、技术报告、失败样本索引、已批准的上一版本和撤回负责人。若做不到其中一项，在验收单写出缺项和责任人，保持拒绝放行。</p>
-<h2 id="在隔离目录演练交付"><a class="header" href="#在隔离目录演练交付">在隔离目录演练交付</a></h2>
-<p>下面只在本机创建临时目录，复制你写的程序和已获准使用的本地资源。先用 du 检查空间。不要把这个目录放进 Git 或随教材再分发。</p>
-<pre><code class="language-bash">du -sh runtime models
-work=$(mktemp -d)
-cp factory/apps/server/target/release/omnivision-server "$work/"
-mkdir "$work/models"
-cp models/{manifest.json,tokenizer.json,model_quantized.onnx} "$work/models/"
-cp -a runtime "$work/"
-(cd "$work" &amp;&amp; sha256sum omnivision-server models/* runtime/libonnxruntime.so.1.22.1 &gt; SHA256SUMS)
-(cd "$work" &amp;&amp; sha256sum -c SHA256SUMS)
+<h2 id="在隔离进程中演练持续运行"><a class="header" href="#在隔离进程中演练持续运行">在隔离进程中演练持续运行</a></h2>
+<p>使用第 34 课编译的程序和第 10 课准备好的资源，保持当前目录不变。用子进程隔离环境变量。这样无需搬动任何文件，退出后令牌也不会留在当前终端。检查 8787 端口空闲后执行。</p>
+<pre><code class="language-bash">(
+  set -eu
+  unset ORT_DYLIB_PATH
+  export OMNIVISION_MODES=open-vocabulary OMNIVISION_PORT=8787
+  OMNIVISION_TOKEN=$(openssl rand -hex 32)
+  export OMNIVISION_TOKEN
+  factory/apps/server/target/release/omnivision-server &amp;
+  pid=$!
+  trap 'kill -TERM "$pid" 2&gt;/dev/null || true; wait "$pid" || true' EXIT
+  for i in {1..90}; do
+    kill -0 "$pid"
+    if curl --noproxy '*' --max-time 2 -fs http://127.0.0.1:8787/health/ready &gt;/dev/null; then break; fi
+    sleep 1
+  done
+  kill -0 "$pid"
+  curl --noproxy '*' -fsS http://127.0.0.1:8787/health/ready
+  ps -o pid,etime,rss,nlwp -p "$pid"
+  DURATION=30 bash scripts/soak.sh
+  ps -o pid,etime,rss,nlwp -p "$pid"
+)
 </code></pre>
-<p>这是开放词表单模式包。若启用自动模式，需要另行确认模型许可并把 auto.onnx 与 auto.txt 纳入同一清单。正式发布要把可信摘要保存在受控发布系统中，运行账号只读。服务按工作目录找文件，因此进程管理器的 WorkingDirectory 要指向版本根目录。每个版本保留自己的运行库，避免环境里遗留 ORT_DYLIB_PATH 指向旧库。</p>
-<pre><code class="language-bash">unset ORT_DYLIB_PATH
-export OMNIVISION_MODES=open-vocabulary OMNIVISION_PORT=8787
-export OMNIVISION_TOKEN="$(openssl rand -hex 32)"
-(cd "$work" &amp;&amp; exec ./omnivision-server) &amp;
-pid=$!
-</code></pre>
-<p>确认 listening，再在同一终端演练短时连续请求。soak.sh 固定使用 8787。它会打印采样目录，每轮写入一份指标快照，last.json 始终只保留最近一次响应。</p>
-<pre><code class="language-bash">kill -0 "$pid"
-ps -o pid,etime,rss,nlwp -p "$pid"
-DURATION=30 bash scripts/soak.sh
-ps -o pid,etime,rss,nlwp -p "$pid"
-kill -TERM "$pid"
-wait "$pid"
-unset OMNIVISION_TOKEN OMNIVISION_PORT OMNIVISION_MODES
-</code></pre>
-<p>RSS 在 Linux 的 ps 输出中以 KiB 计。把后值减前值再除 1024 得到变化的 MiB。两次读数无法证明没有泄漏。正式稳定性实验要覆盖班次、相机断连、换批、网络波动和持续过载，分段记录内存峰值、拒绝率、P95、P99、吞吐和人工复核量。这个串行循环只检查响应及指标，不能模拟稳定到达率的真实相机群。</p>
+<p>脚本在工作台里可以全文查看。它逐次检查请求是否包含检测数组，保留最后一份响应和指标采样日志。RSS 在 Linux 上以 KiB 计，后值减前值再除 1024 是变化的 MiB。两次读数不能证明没有泄漏。正式稳定性测试还要覆盖换批、断连和持续过载，分段记录内存峰值、拒绝率、P95、P99、吞吐和人工复核量。串行循环无法模拟多台相机独立到达的请求。</p>
 <h2 id="值班演习"><a class="header" href="#值班演习">值班演习</a></h2>
 <div class="table-wrapper">
 <table>
@@ -276,6 +272,8 @@ unset OMNIVISION_TOKEN OMNIVISION_PORT OMNIVISION_MODES
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

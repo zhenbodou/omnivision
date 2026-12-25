@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,10 +176,11 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="27-检验两种检测模式与阈值参数"><a class="header" href="#27-检验两种检测模式与阈值参数">27　检验两种检测模式与阈值参数</a></h1>
-<p>先把答案目录关掉。你现在要给仓库巡检人员交付一个小工具。对方想知道两件事：“这张图上哪些地方值得看？”以及“系统什么时候会漏掉我关心的目标？”</p>
+<p>你现在要给仓库巡检人员交付一个小工具。对方想知道两件事：“这张图上哪些地方值得看？”以及“系统什么时候会漏掉我关心的目标？”</p>
 <h2 id="第一关-从干净构建到交付"><a class="header" href="#第一关-从干净构建到交付">第一关　从干净构建到交付</a></h2>
-<p>在项目根目录执行。若你一直用 course 目录读答案，请换到自己创建的 my-detector 工程；没有它就回到第二课建立练习本。</p>
-<pre><code class="language-bash">cargo fmt --manifest-path my-detector/Cargo.toml --all -- --check
+<p>在工作台建立的根目录执行。</p>
+<pre><code class="language-bash">cargo fmt --manifest-path my-detector/Cargo.toml --all
+cargo fmt --manifest-path my-detector/Cargo.toml --all -- --check
 cargo clippy --release --locked --manifest-path my-detector/Cargo.toml --all-targets -- -D warnings
 cargo test --release --locked --manifest-path my-detector/Cargo.toml --all-targets
 cargo build --release --locked --manifest-path my-detector/Cargo.toml
@@ -205,9 +206,9 @@ pub mod yolo;</code></pre>
 "$bin" auto assets/street.jpg results/exam/auto
 "$bin" open assets/tools.jpg results/exam/one "pliers"
 "$bin" open assets/tools.jpg results/exam/three "pliers,wrench,scissors"
-"$bin" open assets/indoor.jpg results/exam/control "pliers"
+"$bin" open assets/desk.jpg results/exam/control "pliers"
 </code></pre>
-<p>第一张检验无提示路径。第二张在同一画面上换词，第三张室内图作为可能没有目标的对照。先自行看图定规则，不能因为图片叫 indoor 就默认一定没有钳子。仅统计 pliers 时，wrench 和 scissors 的预测应单列。</p>
+<p>第一张检验无提示路径。第二张在同一画面上换词，第三张桌面图作为可能没有目标的对照。先自行看图定规则，不能因为图片叫 desk 就默认一定没有钳子。仅统计 pliers 时，wrench 和 scissors 的预测应单列。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -224,7 +225,7 @@ pub mod yolo;</code></pre>
 </table>
 </div>
 <h2 id="第三关-独立增加一个参数"><a class="header" href="#第三关-独立增加一个参数">第三关　独立增加一个参数</a></h2>
-<p>当前主程序里 0.25 写死了。需求是保持已有命令不变，同时允许通过环境变量 <code>MIN_SCORE</code> 调整分数。缺省仍用 0.25，拒绝 NaN、空字符串、非数字和范围外的值。先自己改 src/main.rs，再看看下面的实现。</p>
+<p>第 18 课主程序里 0.25 写死了。如果从工作台直接生成了第 27 课或更后面的版本，下方改动已经在文件里，直接验证即可。需求是保持已有命令不变，同时允许通过环境变量 <code>MIN_SCORE</code> 调整分数。缺省仍用 0.25，拒绝 NaN、空字符串、非数字和范围外的值。先自己改 src/main.rs，再看看下面的实现。</p>
 <details><summary>提示一：先区分用户没传与传错了</summary>读取环境变量会得到 Result。只有 NotPresent 才能使用默认值。解析错误必须报告给用户，不能为了方便吞掉错误。</details>
 <details><summary>提示二：参考实现，替换创建 img 到得到 hits 的三行</summary>
 <pre><code class="language-rust ignore">let threshold = match std::env::var("MIN_SCORE") {
@@ -295,6 +296,8 @@ MIN_SCORE=bad "$bin" open assets/tools.jpg results/exam/bad "pliers"
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

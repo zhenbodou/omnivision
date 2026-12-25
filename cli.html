@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -271,7 +271,7 @@ fn main() -&gt; Result&lt;()&gt; {
 <p>上面这条命令<strong>应该失败</strong>。这时还没进入推理。再测试 auto 后多给一项词表、传入损坏图片、使用未知模式。不要在生产调用方把失败转换成一个空数组，否则无法区分“任务出错”和“没有目标”。</p>
 <p><strong>闭卷挑战</strong>　不看参考答案，增加一个限制，拒绝大小写不同但内容相同的重复类别。例如 car,Car。你打算在哪一层验证，为什么？</p>
 <details><summary>建议</summary>若所有调用方都应遵守，把检查放进 Tokenizer::encode。在遍历前创建 HashSet，将每个去除首尾空白并转为小写后的短语插入集合。insert 返回 false 时拒绝。添加仅空格不同和首字母大小写不同两项测试。</details>
-<p>本课程序面向可信的本地实验输入。它没有网络鉴权、并发限制或完整的图像资源防护。工程版的命令和输出结构也不同，见<a href="help.html">附录</a>。</p>
+<p>本课程序面向可信的本地实验输入。它没有网络鉴权、并发限制或完整的图像资源防护。这些限制会在<a href="admission.html">工业服务篇</a>逐步解决。</p>
 <h2 id="服务为什么要复用引擎"><a class="header" href="#服务为什么要复用引擎">服务为什么要复用引擎</a></h2>
 <p>命令行进程从头运行时，先初始化运行库、读取文件、核验摘要和加载模型，再处理图片。假设启动花 4 秒，每图推理花 0.5 秒。处理十张图，每张都启动一次需要 45 秒。若同一会话连续处理十张，只需 4 + 10 × 0.5 = 9 秒。这里只是用数字展示固定成本如何分摊。</p>
 <p>在自己的入口里给 new 前后、detect 前后分别打时间点。多次启动程序仍会多次建会话。只有把 new 放在同一进程的循环外，才真正复用了会话。第 22 课会给出可以运行的测量代码。</p>
@@ -328,6 +328,8 @@ fn main() -&gt; Result&lt;()&gt; {
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

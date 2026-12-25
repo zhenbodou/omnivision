@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -298,6 +298,7 @@ pid=$!
 </code></pre>
 <p>看到 listening 后再执行下一组。第一条 kill 只确认进程存在。若已经退出，不要继续向占用端口的别的程序发送凭证。</p>
 <pre><code class="language-bash">kill -0 "$pid"
+bash scripts/request.sh
 base=http://127.0.0.1:18786
 curl --noproxy '*' -fsS "$base/health/ready" -w '%{http_code}\n'
 curl --noproxy '*' -fsS -H "Authorization: Bearer $OMNIVISION_TOKEN" -F image=@assets/street.jpg "$base/api/v1/detect"
@@ -359,6 +360,8 @@ unset OMNIVISION_TOKEN OMNIVISION_MODES OMNIVISION_PORT
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

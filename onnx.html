@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,11 +181,16 @@
 <p>卷积层可以理解为一小块会移动的权重表。它在图片不同位置对局部数字做乘法并求和。假设一维窗口是 [10,10,90]，权重是 [−1,0,1]，结果为 80；换成 [10,10,10]，结果为 0。这组示意权重对某个方向的亮度变化敏感。</p>
 <p>真实网络学到很多组权重，后面的层将局部变化组合成更复杂的特征。分辨率高的特征图保留细节，较低分辨率的特征往往能利用更大范围的上下文。检测头把特征再转成位置、类别分数，某些模型还会给出分割系数。</p>
 <p>ONNX 文件保存运算图和参数。ONNX Runtime（ORT）负责执行图，Rust 的 ort 库让我们能创建会话。<strong>会话是一份已加载、可反复执行的模型实例</strong>。清单里的权重版本、类别表、输入张量形状共同决定解析方式。</p>
-<h2 id="检查你拥有哪些文件"><a class="header" href="#检查你拥有哪些文件">检查你拥有哪些文件</a></h2>
+<h2 id="第一次准备推理环境"><a class="header" href="#第一次准备推理环境">第一次准备推理环境</a></h2>
+<p>先读<a href="export.html">导出原理和许可</a>，再在工作台建立的根目录运行下面这条命令。脚本内置在书中，无需手动找权重或配置路径。开始前可在<a href="studio.html">工作台</a>选择 scripts/prepare.sh 查看每一步。</p>
+<pre><code class="language-bash">bash scripts/prepare.sh both
+</code></pre>
+<p>脚本先验证图片，准备 ONNX Runtime、DINO 和分词词典，再在隔离的 .export 环境转换 YOLOE 并生成第 21 课的参考结果。脚本会核对摘要，出错时不要跳过检查。只做开放词汇实验可改用 <code>bash scripts/prepare.sh open</code>，跳过下文 auto 探针。</p>
+<h2 id="检查生成的文件"><a class="header" href="#检查生成的文件">检查生成的文件</a></h2>
 <pre><code class="language-bash">ls -lh runtime models
 cat models/manifest.json
 </code></pre>
-<p>这里的运行库路径按本机 Linux x86_64 设计。新环境按<a href="help.html">安装指南</a>下载。若没有独立授权评估过的 YOLOE，可先完成本课的开放词汇探针。后续即使不执行 auto，也请创建其源文件，编译 Rust 文件不需要加载权重。</p>
+<p>这里的运行库路径按本机 Linux x86_64 设计。若没有独立授权评估过的 YOLOE，可先完成本课的开放词汇探针。后续即使不执行 auto，也请创建其源文件，编译 Rust 文件不需要加载权重。</p>
 <h2 id="编写加载器"><a class="header" href="#编写加载器">编写加载器</a></h2>
 <p>在 <code>my-detector/src/lib.rs</code> <strong>追加一行</strong> <code>pub mod runtime;</code>，保留前面的声明。</p>
 <p><strong>新建 <code>my-detector/src/runtime.rs</code></strong></p>
@@ -333,6 +338,8 @@ cargo run --release --locked --manifest-path my-detector/Cargo.toml --example pr
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

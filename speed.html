@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -213,7 +213,7 @@ fn main() -&gt; anyhow::Result&lt;()&gt; {
 <p>本机一次课程实测加载约 506 ms，十轮检测平均 <strong>635.68 ms</strong>，P95 <strong>669.06 ms</strong>，串行约 1.57 FPS。硬件是共享的 Xeon Gold 6130 虚拟机，ORT 1.22.1 CPU、4 线程、batch 1。不要把这十轮的最后一位当作硬件常数。</p>
 <h2 id="如何读统计量"><a class="header" href="#如何读统计量">如何读统计量</a></h2>
 <p>平均值是耗时之和除以次数。P95 使用最近秩，取从小到大第 ceil(0.95 × n) 项，数组下标再减一。n = 10 时等于最大值，若要分析尾延迟，需要更多样本。单请求连续运行且没有重复计算时，可以用 1000 除以平均毫秒数估计串行 FPS。并发服务应统计整个窗口内完成的总请求数。</p>
-<p>已有工程还记录了两套口径。以下数据来自其他轮次，供理解计时边界。</p>
+<p>下面还列出两种计时口径。以下数据来自其他轮次，供理解计时边界。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -230,7 +230,7 @@ fn main() -&gt; anyhow::Result&lt;()&gt; {
 <p>YOLOE 每轮输入 640 × 640 × 3 × 4 字节。Raw 为了教学方便又复制了 38 × 8400 和 32 × 160 × 160 个 f32，总共 4,553,600 字节。若 30 次每秒都做这两次输出复制，单这部分就会搬动约 136.6 MB/s。这里是容量推算，本机并没有跑到 30 FPS。</p>
 <p><strong>动手优化</strong>　先记录当前 10 次。仅做检测时，尝试在 forward 里跳过 proto.to_vec()。注意此时不能执行 cutout，否则会生成空掩码。更可靠的改法是把原型改为 Option，缺失时显式报错。恢复或完成类型改造后，重跑 parity、segment 和 time。若延迟差小于多轮运行间的波动，记录“尚不能证明加速”。</p>
 <h2 id="怎样验证-gpu"><a class="header" href="#怎样验证-gpu">怎样验证 GPU</a></h2>
-<p>本机提供的是 CPU 运行库。工程版 <code>./target/release/omnivision devices</code> 可以检查运行库能否提供相应执行器。注册成功后，仍要查看模型各算子的实际分配、数据拷贝耗时和显存峰值。更换精度时先跑同图同权重回归，再做目标域评测。只有性能数字、没有精度和环境记录的优化不能验收。</p>
+<p>本书准备的是 CPU 运行库。完成第 34 课后，可以带凭证请求 /api/v1/devices 检查执行器。注册成功后，仍要查看模型各算子的实际分配、数据拷贝耗时和显存峰值。更换精度时先跑同图同权重回归，再做目标域评测。只有性能数字、没有精度和环境记录的优化不能验收。</p>
 <h2 id="把相机节拍换成推理预算"><a class="header" href="#把相机节拍换成推理预算">把相机节拍换成推理预算</a></h2>
 <p>传送带每分钟经过 90 个工件，每件拍一张，平均间隔 60000 ÷ 90 ≈ 667 ms。若拍照、传输和写入结果共占 150 ms，留给推理和排队的平均时间只剩约 517 ms。一个偶尔超过 517 ms 的请求能否容忍，还要看工件在分拣口前能等待多久。</p>
 <p>把 time 输出的十个数字从小到大写下，最近秩法的 P95 落在第十个。若某次异常特别慢，均值可能仍在预算内。按工件编号记录超时样本，分别排查是否发生了冷启动、CPU 争用或内存压力。串行的 1000 除以均值只是当前循环的速率估计，不能直接当作整线吞吐。</p>
@@ -287,6 +287,8 @@ fn main() -&gt; anyhow::Result&lt;()&gt; {
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

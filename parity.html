@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +178,7 @@
                         <h1 id="21-对照官方实现定位数值偏差"><a class="header" href="#21-对照官方实现定位数值偏差">21　对照官方实现，定位数值偏差</a></h1>
 <p><strong>今天回答另一个问题</strong>　如果参考实现和自己的程序运行同一份权重，结果是否一致？上一课和人工标注比，今天和另一套程序比。两套程序都漏掉一盏灯，仍可能有很高的一致性。</p>
 <h2 id="建立可复现的对照"><a class="header" href="#建立可复现的对照">建立可复现的对照</a></h2>
-<p>本机保留了官方 PyTorch 路径产生的 <code>results/street-reference.json</code>。全新环境按<a href="export.html">离线导出附录</a>准备隔离环境后，用 <code>bash scripts/export_auto.sh --reference assets/street.jpg</code> 生成。Python 只在离线对照端用到。对应的 Rust 输出使用第十二课的 paint 示例。</p>
+<p>第 10 课的 both 流程会在本机生成官方 PyTorch 参考结果 <code>results/street-reference.json</code>。缺失时重新执行 <code>bash scripts/prepare.sh both</code>。Rust 输出使用第 12 课的 paint 示例。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -325,6 +325,8 @@ cargo run --release --locked --manifest-path my-detector/Cargo.toml --example pa
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 

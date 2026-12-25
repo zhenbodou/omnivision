@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+        <link rel="stylesheet" href="handbook/reading-5ea9c642.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+            window.path_to_searchindex_js = "searchindex-a6fa55bc.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c652aaaa.js"></script>
+        <script src="toc-ce11f7f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,6 +176,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="用-rust-实现工业级万物检测"><a class="header" href="#用-rust-实现工业级万物检测">用 Rust 实现工业级万物检测</a></h1>
+<p><strong><a href="studio.html">打开书内工作台，直接从空目录开始</a></strong></p>
 <div data-photo="tools.jpg" data-alt="工具工位原图。先确定哪些钳子属于本工位，再决定如何数。"></div>
 
 <p><strong>万物检测</strong>在这套系统里有两种用法。只给一张照片，模型列出它能识别的物体。也可以加上英文名称，例如 pliers，让模型查找指定目标。每个结果都要回答三个问题，框在哪里、它是什么、模型给了多少分。分数高也可能认错，所以工业检测还要检查位置、数量和漏检情况。</p>
@@ -198,21 +199,17 @@
 </tbody>
 </table>
 </div>
-<h2 id="文件写在哪里"><a class="header" href="#文件写在哪里">文件写在哪里</a></h2>
-<p>所有命令在项目根目录执行。离线书先解压，进入 practice 目录。按<a href="help.html">安装说明</a>准备环境。模型使用已有权重，本书从原始图像开始实现推理、后处理和服务。</p>
-<ul>
-<li>第 2～27 课在 my-detector 中编写可以逐步查看中间数值的检测器。course 是参考实现。完成一课后运行 <code>bash scripts/lesson.sh 04</code>，把 04 换成当前课号。</li>
-<li>第 28～41 课在 factory 中把相同算法写成独立库和生产服务，按章节执行编译、真实请求和发布验收。运行 <code>bash scripts/lesson.sh 35</code> 检查该阶段文件和默认测试，替换为当前课号即可。根目录 src 与 apps/server 是对照源码。</li>
-<li>同一张图先手算，再运行，再检查差异。样图适合检查实现。生产放行还要在目标设备和独立标注的现场批次上通过验收。</li>
-</ul>
-<p><a href="what.html">从第 1 课开始</a></p>
+<h2 id="第一次打开本书"><a class="header" href="#第一次打开本书">第一次打开本书</a></h2>
+<p>先到<a href="studio.html">工作台</a>选“从零手写”，只建基础目录和配套文件。第 2～27 课亲手编写 my-detector，第 28～41 课编写 factory。每课写完运行 <code>bash scripts/lesson.sh 04</code>，把 04 改为课号。工作台也能显示任一课结束时的完整文件。</p>
+<p>无需另找仓库或练习包。第一次编译和准备模型要联网，工具自动处理依赖。正式放行仍须在目标设备和独立标注的现场批次上验收。</p>
+<p><a href="what.html">先读第一课</a> · <a href="help.html">环境检查</a> · <a href="studio.html">直接查看完整工程</a></p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
-                            <a rel="next prefetch" href="what.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="studio.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -223,7 +220,7 @@
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-                    <a rel="next prefetch" href="what.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="studio.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -253,6 +250,8 @@
 
         <!-- Custom JS scripts -->
         <script src="handbook/lab-4d7afc39.js"></script>
+        <script src="handbook/studio-data-24cd8386.js"></script>
+        <script src="handbook/studio-948dccda.js"></script>
 
 
 
