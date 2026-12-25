@@ -1,0 +1,44 @@
+.content main {line-height:1.85;overflow-wrap:anywhere}
+.content main h1 {line-height:1.35;letter-spacing:.015em}
+.content main h2 {margin-top:1.8em}
+.coverline {color:var(--links);font-weight:600;letter-spacing:.08em}
+.content details,.lab {padding:1em 1.3em;border:1px solid var(--table-border-color);border-radius:10px;margin:1.4em 0}
+.content summary {color:var(--links);cursor:pointer;font-weight:600}
+.lab svg {display:block;width:100%;max-width:440px;margin:auto}
+.lab label,.lab input,.lab #decision {display:block;width:100%}
+.lab label {margin:1em 0}
+.lab input {accent-color:#188686}
+.lab output {font-variant-numeric:tabular-nums;font-weight:600}
+[data-photo] {font-size:.88em;text-align:center;margin:1.6em auto}
+[data-photo] img {display:block;max-height:66vh;max-width:100%;margin:0 auto .6em;border-radius:6px}
+.content main {font-family:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.9}
+.content main img {height:auto}
+.content main table {display:block;overflow:auto;width:fit-content;max-width:100%;margin:1.2em 0}
+.content main th {white-space:nowrap}
+.content main td,.content main th {padding:.35em .75em;line-height:1.65}
+.content main pre {line-height:1.55}
+.content main p code {white-space:normal;overflow-wrap:anywhere}
+.content main .lab {border-left:4px solid #168880}
+.lab select {font:inherit;background:var(--bg);color:var(--fg);padding:0 .5em}
+.lab input {min-height:24px;cursor:pointer}
+.lab #fit-area {transition:all .12s}
+@media(max-width:600px){
+ .content main h1{font-size:1.55em}
+ .content main h2{font-size:1.27em}
+ .content main th{white-space:normal}
+ .content main details,.content main .lab{padding:.7em}
+}
+
+@font-face {
+  font-family: "Book Han";
+  src: url("../type/book-han.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+2000-206F, U+2190-22FF, U+2500-25FF, U+3000-30FF, U+3400-9FFF, U+FF00-FFEF;
+}
+html body, .content main, .menu-title, .sidebar, .lab select, .searchresults {
+  font-family: "Open Sans",system-ui,"Noto Sans CJK SC","Microsoft YaHei","Book Han",sans-serif;
+}
+.content code,.content pre,code {
+  font-family: "Source Code Pro",Consolas,"Book Han",monospace;
+}

@@ -1,0 +1,385 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>15　实现 WordPiece 分词器 - 从一张照片开始 · Rust 万物检测从入门到工业部署</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c652aaaa.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">从一张照片开始 · Rust 万物检测从入门到工业部署</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="15-实现-wordpiece-分词器"><a class="header" href="#15-实现-wordpiece-分词器">15　实现 WordPiece 分词器</a></h1>
+<p><strong>本课交付</strong>　输入 <code>["pliers","wrench","scissors"]</code>，得到一串编号和一份“位置 → 类别”的表。先用手做一次，再写程序。</p>
+<h2 id="1先把三种数字分开"><a class="header" href="#1先把三种数字分开">1．先把三种数字分开</a></h2>
+<p>打开 <code>models/tokenizer.json</code>。其中 <code>model.vocab</code> 是从字符串到整数的词典。查一下工具名称：</p>
+<pre><code class="language-bash">grep -E '"(pl|##iers|wren|##ch|scissors)"[[:space:]]*:' models/tokenizer.json
+</code></pre>
+<p>“pliers”不能在这份词表里直接查到完整词。试着先找最长能命中的开头，得到 pl；剩下的部分标作词内续接，查找 ##iers。井号是词典里的约定，不需要用户输入。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">输入位置</th><th>字符串</th><th style="text-align: right">词典编号</th><th>用户类别下标</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">0</td><td>[CLS]</td><td style="text-align: right">101</td><td>无</td></tr>
+<tr><td style="text-align: right">1</td><td>pl</td><td style="text-align: right">20228</td><td>0</td></tr>
+<tr><td style="text-align: right">2</td><td>##iers</td><td style="text-align: right">10136</td><td>0</td></tr>
+<tr><td style="text-align: right">3</td><td>.</td><td style="text-align: right">1012</td><td>无</td></tr>
+<tr><td style="text-align: right">4</td><td>wren</td><td style="text-align: right">16255</td><td>1</td></tr>
+<tr><td style="text-align: right">5</td><td>##ch</td><td style="text-align: right">2818</td><td>1</td></tr>
+<tr><td style="text-align: right">6</td><td>.</td><td style="text-align: right">1012</td><td>无</td></tr>
+<tr><td style="text-align: right">7</td><td>scissors</td><td style="text-align: right">25806</td><td>2</td></tr>
+<tr><td style="text-align: right">8</td><td>.</td><td style="text-align: right">1012</td><td>无</td></tr>
+<tr><td style="text-align: right">9</td><td>[SEP]</td><td style="text-align: right">102</td><td>无</td></tr>
+</tbody>
+</table>
+</div>
+<p>类别数是 3，模型输入长度是 10，可参与判断的词元位置有 5 个。这三个数绝不能混用。</p>
+<h2 id="2把词典读进-rust"><a class="header" href="#2把词典读进-rust">2．把词典读进 Rust</a></h2>
+<p><code>HashMap&lt;String,i64&gt;</code> 可以根据词元字符串查编号。serde 会从上面那份较大的 JSON 中取出我们声明的 model 和 vocab 两层。这里针对已有权重约定英文小写、续接符号 ##，只接受由英文字母、数字和空格组成的类别。这样才可以按字节下标切片。不能简单去掉 ASCII 检查来支持中文。</p>
+<p><strong>分段输入下面的文件。</strong> 先写三个结构体和 id，确认理解 Prompt 的两个字段。再写 word 和 encode。手动跟踪第一轮的 start、end、piece 后，最后写测试。</p>
+<p>在 <code>my-detector/src/lib.rs</code> <strong>追加一行</strong> <code>pub mod text;</code>，保留前面的声明。</p>
+<p><strong>新建 <code>my-detector/src/text.rs</code></strong></p>
+<pre><code class="language-rust ignore">use anyhow::{Context, Result, ensure};
+use std::collections::HashMap;
+
+#[derive(serde::Deserialize)]
+pub struct Tokenizer {
+    model: Vocabulary,
+}
+
+#[derive(serde::Deserialize)]
+struct Vocabulary {
+    vocab: HashMap&lt;String, i64&gt;,
+}
+
+#[derive(Debug)]
+pub struct Prompt {
+    pub ids: Vec&lt;i64&gt;,
+    pub positions: Vec&lt;(usize, usize)&gt;,
+}
+
+impl Tokenizer {
+    fn id(&amp;self, token: &amp;str) -&gt; Result&lt;i64&gt; {
+        self.model.vocab.get(token).copied().context("缺少特殊词元")
+    }
+
+    fn word(&amp;self, word: &amp;str) -&gt; Result&lt;Vec&lt;i64&gt;&gt; {
+        ensure!(
+            word.is_ascii() &amp;&amp; word.len() &lt;= 100,
+            "仅支持不超过 100 字节的英文单词"
+        );
+        let mut result = Vec::new();
+        let mut start = 0;
+        while start &lt; word.len() {
+            let prefix = if start == 0 { "" } else { "##" };
+            let mut end = word.len();
+            loop {
+                ensure!(end &gt; start, "未知子词 {word}");
+                let piece = format!("{prefix}{}", &amp;word[start..end]);
+                if let Some(&amp;id) = self.model.vocab.get(&amp;piece) {
+                    result.push(id);
+                    start = end;
+                    break;
+                }
+                end -= 1;
+            }
+        }
+        Ok(result)
+    }
+
+    pub fn encode(&amp;self, labels: &amp;[&amp;str]) -&gt; Result&lt;Prompt&gt; {
+        ensure!(!labels.is_empty(), "词表为空");
+        let mut ids = vec![self.id("[CLS]")?];
+        let mut positions = Vec::new();
+        for (class, phrase) in labels.iter().enumerate() {
+            let phrase = phrase.trim().to_ascii_lowercase();
+            ensure!(
+                !phrase.is_empty()
+                    &amp;&amp; phrase.len() &lt;= 1024
+                    &amp;&amp; phrase
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b' '),
+                "每个类别只能含英文字母、数字和空格"
+            );
+            for word in phrase.split_ascii_whitespace() {
+                for id in self.word(word)? {
+                    positions.push((ids.len(), class));
+                    ids.push(id);
+                }
+            }
+            ids.push(self.id(".")?);
+            ensure!(ids.len() &lt; 256, "没有空间放 [SEP]");
+        }
+        ids.push(self.id("[SEP]")?);
+        Ok(Prompt { ids, positions })
+    }
+}
+
+#[test]
+fn subwords() -&gt; Result&lt;()&gt; {
+    let t: Tokenizer = serde_json::from_str(
+        r###"{"model":{"vocab":{
+        "[CLS]":101,"[SEP]":102,".":1012,"a":1,"ab":2,"##c":3,"d":4
+    }}}"###,
+    )?;
+    let p = t.encode(&amp;["ABC", "d"])?;
+    assert_eq!(p.ids, [101, 2, 3, 1012, 4, 1012, 102]);
+    assert_eq!(p.positions, [(1, 0), (2, 0), (4, 1)]);
+    assert!(t.encode(&amp;[""]).is_err());
+    assert!(t.encode(&amp;["中文"]).is_err());
+    assert!(t.encode(&amp;["absent"]).is_err());
+    assert!(t.encode(&amp;["d"; 128]).is_err());
+    Ok(())
+}</code></pre>
+<h3 id="word-的循环为什么一定能停"><a class="header" href="#word-的循环为什么一定能停">word 的循环为什么一定能停</a></h3>
+<p>每轮从当前起点试到整个单词的末尾。如果查不到，end 每次减 1。命中时一定消耗至少一个字符，start 前进；完全找不到时，end 到达 start 就返回错误。若漏写 start = end，程序会不停地生成相同片段。若让 end 在 0 上继续减 1，无符号整数会下溢。</p>
+<h3 id="encode-最容易写错的顺序"><a class="header" href="#encode-最容易写错的顺序">encode 最容易写错的顺序</a></h3>
+<p><code>ids.len()</code> 在 push 之前正好是下一个词元的下标。如果先 push 再记下标，所有归属都偏移一位，最后可能把句点的分数当成工具的分数。每组词后加句点，最后保留一个位置给 [SEP]。课内小词典里 a 和 ab 都能作开头，只有选较长的 ab 再接 ##c，才能正确分解 abc。测试里的原始字符串用三对井号，避免正文中的引号和两个井号让字符串提前结束。</p>
+<pre><code class="language-bash">cargo test --release --locked --manifest-path my-detector/Cargo.toml --lib subwords
+</code></pre>
+<h2 id="3切换到真实词典"><a class="header" href="#3切换到真实词典">3．切换到真实词典</a></h2>
+<p><strong>新建 <code>my-detector/examples/tokens.rs</code></strong></p>
+<pre><code class="language-rust ignore">use tinyvision::text::Tokenizer;
+
+fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let text = std::fs::read_to_string("models/tokenizer.json")?;
+    let vocab: Tokenizer = serde_json::from_str(&amp;text)?;
+    println!("{:?}", vocab.encode(&amp;["a cat", "red car"])?);
+    println!("{:?}", vocab.encode(&amp;["pliers", "wrench", "scissors"])?);
+    Ok(())
+}</code></pre>
+<pre><code class="language-bash">cargo run --release --locked --manifest-path my-detector/Cargo.toml --example tokens
+</code></pre>
+<p>检查第二行是否出现 <code>[(1, 0), (2, 0), (4, 1), (5, 1), (7, 2)]</code>。再把第二组改为 red car 和 blue car，检查两次 car 的位置。</p>
+<p><strong>练习</strong>　为什么用 128 个只占一个词元的词也会失败？如果当前代码不认识一个英文单词，会发生什么？</p>
+<details><summary>验算</summary>一个类别至少有词和句点两个位置，128 × 2 再加首尾符号为 258，超过 256。未找到可继续匹配的子词时，课程实现明确返回错误，避免悄悄把未知类别当成已知词。本实现没有覆盖完整 BERT 的 Unicode 规范化和标点分词。</details>
+<h2 id="用一个最小词典检查最长匹配"><a class="header" href="#用一个最小词典检查最长匹配">用一个最小词典检查最长匹配</a></h2>
+<p>假设玩具词典里有 tool、tools、##s 和 ##box。输入 tools，先尝试整个词，成功就结束。输入 toolbox，整个词不在表里，缩短右边界直至 tool 命中。剩下 box 位于词内，所以查 ##box。两个片段仍然归属于同一个工具类别。</p>
+<p>现在删掉 ##box。后半段找不到时，不能只保留前半段 tool，否则“工具箱”就被偷偷改成了“工具”。本课的 word 函数会返回“未知子词”错误，并丢弃这次尚未完整切分的结果。把没有完整切分的词放进待复核清单，再用目标域图片决定是否换提示词。玩具词典只用于说明切分，实际 ID 要从模型配套文件读取。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="meaning.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="grounding.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="meaning.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="grounding.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="handbook/lab-4d7afc39.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>29　从一只框写到模型会话 - 从一张照片开始 · Rust 万物检测从入门到工业部署</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="handbook/reading-f7be43cf.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-d55ad05b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c652aaaa.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">从一张照片开始 · Rust 万物检测从入门到工业部署</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="29-从一只框写到模型会话"><a class="header" href="#29-从一只框写到模型会话">29　从一只框写到模型会话</a></h1>
+<h2 id="第一遍只看谁拥有数据"><a class="header" href="#第一遍只看谁拥有数据">第一遍只看谁拥有数据</a></h2>
+<p>第 5 课的坐标继续使用原图像素。假设模型在第 703 个位置预测到了钳子。删除低分项后，它可能变成保留列表第 0 项。此时提取掩码必须回到 703。把这个内部索引保存在 <code>anchor</code>，序列化时跳过，避免客户端把它误作连续帧的追踪编号。</p>
+<p><strong>创建 <code>factory/src/lib.rs</code></strong></p>
+<pre><code class="language-rust ignore">//! OmniVision 同步推理 SDK。每个 Engine 持有一个可重复使用的会话。
+use anyhow::{Context, Result, ensure};
+use image::RgbImage;
+use serde::{Deserialize, Serialize};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
+pub mod yolo;
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct BoundingBox {
+    pub x1: f32,
+    pub y1: f32,
+    pub x2: f32,
+    pub y2: f32,
+}
+impl BoundingBox {
+    fn area(&amp;self) -&gt; f32 {
+        (self.x2 - self.x1).max(0.) * (self.y2 - self.y1).max(0.)
+    }
+    pub fn iou(&amp;self, b: &amp;Self) -&gt; f32 {
+        let inter = (self.x2.min(b.x2) - self.x1.max(b.x1)).max(0.)
+            * (self.y2.min(b.y2) - self.y1.max(b.y1)).max(0.);
+        inter / (self.area() + b.area() - inter).max(f32::EPSILON)
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Detection {
+    #[serde(skip)]
+    anchor: usize,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub mask: Option&lt;InstanceMask&gt;,
+    pub class_id: usize,
+    pub label: String,
+    pub confidence: f32,
+    pub bbox: BoundingBox,
+}
+pub fn nms(mut candidates: Vec&lt;Detection&gt;, threshold: f32, agnostic: bool) -&gt; Vec&lt;Detection&gt; {
+    candidates.retain(|d| {
+        let b = &amp;d.bbox;
+        (0.0..=1.).contains(&amp;d.confidence)
+            &amp;&amp; [b.x1, b.y1, b.x2, b.y2].iter().all(|v| v.is_finite())
+            &amp;&amp; b.area() &gt; 0.
+    });
+    candidates.sort_by(|a, b| b.confidence.total_cmp(&amp;a.confidence));
+    let mut kept = Vec::new();
+    for d in candidates {
+        if !kept.iter().any(|k: &amp;Detection| {
+            (agnostic || d.class_id == k.class_id) &amp;&amp; d.bbox.iou(&amp;k.bbox) &gt; threshold
+        }) {
+            kept.push(d);
+        }
+        if kept.len() == 300 {
+            break;
+        }
+    }
+    kept
+}
+#[derive(Serialize, Debug)]
+pub struct Timing {
+    pub preprocess: f64,
+    pub inference: f64,
+    pub postprocess: f64,
+    pub total: f64,
+}
+#[derive(Serialize, Debug)]
+pub struct DetectionResult {
+    pub model: String,
+    pub version: String,
+    pub provider: String,
+    pub timestamp_ms: u128,
+    pub width: u32,
+    pub height: u32,
+    pub timing_ms: Timing,
+    pub detections: Vec&lt;Detection&gt;,
+}
+pub trait Detector {
+    fn detect(&amp;mut self, image: &amp;RgbImage) -&gt; Result&lt;DetectionResult&gt;;
+}
+fn ms(t: Instant) -&gt; f64 {
+    t.elapsed().as_secs_f64() * 1000.
+}</code></pre>
+<p><strong>拿纸执行一次。</strong> 两个同类框的交集是 80，面积分别 100、100。并集为 120，IoU 约 0.667。按得分排序后，阈值 0.5 会去掉低分框。现在让第二个框表示手套，检查 <code>agnostic</code> 对答案的影响。重叠的手套和钳子都可能真实存在，跨类去重会改变召回率。</p>
+<p><code>Detector</code> 把一个可变会话和一张只借用的图变成拥有自身数据的结果。图用完后可以释放，结果还能发到网络。可变借用意味着在一次调用结束前，不能给同一会话换词表。这条约束稍后要跨请求保持。</p>
+<h2 id="第二遍给模型建档"><a class="header" href="#第二遍给模型建档">第二遍给模型建档</a></h2>
+<p><strong>追加 <code>factory/src/lib.rs</code></strong></p>
+<pre><code class="language-rust ignore">mod dino;
+use ort::{
+    execution_providers::{CUDAExecutionProvider, ExecutionProvider, TensorRTExecutionProvider},
+    session::Session,
+};
+use sha2::{Digest, Sha256};
+use std::{fs, path::Path};
+#[derive(Deserialize, Serialize)]
+pub struct ModelMetadata {
+    pub name: String,
+    pub version: String,
+    pub mode: String,
+    pub path: String,
+    pub sha256: String,
+    pub auxiliary: String,
+    pub auxiliary_sha256: String,
+    pub license: String,
+    pub input: String,
+    pub output: String,
+}
+pub fn registry() -&gt; Result&lt;Vec&lt;ModelMetadata&gt;&gt; {
+    Ok(serde_json::from_slice(&amp;fs::read("models/manifest.json")?)?)
+}
+fn verify(path: &amp;str, hash: &amp;str) -&gt; Result&lt;()&gt; {
+    let mut file = fs::File::open(path).with_context(|| format!("缺少 {path}"))?;
+    let mut h = Sha256::new();
+    std::io::copy(&amp;mut file, &amp;mut h)?;
+    ensure!(
+        format!("{:x}", h.finalize()) == hash,
+        "SHA256 不匹配 {path}"
+    );
+    Ok(())
+}
+impl ModelMetadata {
+    pub fn verify(&amp;self) -&gt; Result&lt;()&gt; {
+        verify(&amp;self.path, &amp;self.sha256)?;
+        verify(&amp;self.auxiliary, &amp;self.auxiliary_sha256)
+    }
+}
+pub fn init() -&gt; Result&lt;()&gt; {
+    let path = std::env::var("ORT_DYLIB_PATH")
+        .unwrap_or_else(|_| "runtime/libonnxruntime.so.1.22.1".to_string());
+    ensure!(Path::new(&amp;path).is_file(), "找不到 ONNX Runtime {path}");
+    ort::init_from(fs::canonicalize(path)?.display()).commit()?;
+    Ok(())
+}
+pub fn devices() -&gt; Result&lt;serde_json::Value&gt; {
+    init()?;
+    Ok(
+        serde_json::json!({"cpu":std::thread::available_parallelism()?.get(),"cuda_provider":CUDAExecutionProvider::default().is_available()?,"tensorrt_provider":TensorRTExecutionProvider::default().is_available()?,"runtime":ort::info()}),
+    )
+}</code></pre>
+<p>打开 <code>models/manifest.json</code>，逐一圈出权重路径、辅助文件路径和两个摘要。假如标签文件的两行换了位置，神经网络算出的数字完全相同，客户收到的名称却会改变。两个摘要都要核验。摘要只能比对你已经信任的清单，攻击者若能同时更换清单和权重，这个检查无法建立信任。部署时把获批清单、运行库和权重作为只读版本一起交付。</p>
+<h2 id="第三遍从配置得到会话"><a class="header" href="#第三遍从配置得到会话">第三遍从配置得到会话</a></h2>
+<p><strong>追加 <code>factory/src/lib.rs</code></strong></p>
+<pre><code class="language-rust ignore">pub struct InferenceOptions {
+    pub device: String,
+    pub threads: usize,
+    pub classes: Vec&lt;String&gt;,
+    pub threshold: f32,
+    pub iou: f32,
+    pub agnostic: bool,
+}
+pub struct Engine {
+    model: ModelMetadata,
+    session: Session,
+    provider: String,
+    options: InferenceOptions,
+    labels: Vec&lt;String&gt;,
+}
+impl Engine {
+    pub fn load(mode: &amp;str, options: InferenceOptions) -&gt; Result&lt;Self&gt; {
+        ensure!(
+            (1..=256).contains(&amp;options.threads)
+                &amp;&amp; (0.0..=1.).contains(&amp;options.threshold)
+                &amp;&amp; (0.0..=1.).contains(&amp;options.iou),
+            "检查 threads/threshold/iou"
+        );
+        ensure!(
+            matches!(mode, "auto" | "open-vocabulary")
+                &amp;&amp; (mode == "auto") == options.classes.is_empty(),
+            "仅 open-vocabulary 模式需要 --classes"
+        );
+        init()?;
+        let mut builder = Session::builder()?.with_intra_threads(options.threads)?;
+        let device = match options.device.as_str() {
+            "auto" if CUDAExecutionProvider::default().is_available()? =&gt; "cuda:0",
+            "auto" =&gt; "cpu",
+            v =&gt; v,
+        };
+        let provider = if device == "cpu" {
+            "CPUExecutionProvider".into()
+        } else {
+            let (name, id) = device
+                .split_once(':')
+                .context("设备应为 cpu, auto, cuda:N 或 tensorrt:N")?;
+            let id = id.parse::&lt;i32&gt;()?;
+            ensure!(id &gt;= 0, "GPU ID 无效");
+            let (ep, provider) = match name {
+                "cuda" =&gt; (
+                    CUDAExecutionProvider::default().with_device_id(id).build(),
+                    "CUDAExecutionProvider",
+                ),
+                "tensorrt" =&gt; (
+                    TensorRTExecutionProvider::default()
+                        .with_device_id(id)
+                        .build(),
+                    "TensorrtExecutionProvider",
+                ),
+                _ =&gt; anyhow::bail!("不支持的设备 {device}"),
+            };
+            builder = builder
+                .with_execution_providers([ep.error_on_failure()])
+                .with_context(|| format!("无法注册 {device}，禁止 CPU 回退"))?
+                .with_config_entry("session.disable_cpu_ep_fallback", "1")?;
+            format!("{provider}:{id}")
+        };
+        let model = registry()?
+            .into_iter()
+            .find(|m| m.mode == mode)
+            .context("未注册模型")?;
+        model.verify()?;
+        let labels = if mode == "auto" {
+            fs::read_to_string(&amp;model.auxiliary)?
+                .lines()
+                .map(String::from)
+                .collect()
+        } else {
+            vec![]
+        };
+        let session = builder.commit_from_file(&amp;model.path)?;
+        Ok(Self {
+            session,
+            options,
+            model,
+            labels,
+            provider,
+        })
+    }
+}</code></pre>
+<p>对 <code>Engine::load</code> 做四个纸面断点。threads 为 0 时在哪退出？开放词表为空时会加载模型吗？设备指定 cuda:0 而缺少执行器时，哪一行要求返回错误？辅助文件改动后能否执行 commit_from_file？依次定位两个 ensure、error_on_failure 和 verify。显式选择硬件和允许自动选择是两份不同的合同。</p>
+<p><strong>追加 <code>factory/src/lib.rs</code></strong></p>
+<pre><code class="language-rust ignore">impl Detector for Engine {
+    fn detect(&amp;mut self, image: &amp;RgbImage) -&gt; Result&lt;DetectionResult&gt; {
+        self.run(image, false)
+    }
+}
+pub trait Segmenter {
+    fn segment(&amp;mut self, image: &amp;RgbImage) -&gt; Result&lt;DetectionResult&gt;;
+}
+impl Segmenter for Engine {
+    fn segment(&amp;mut self, image: &amp;RgbImage) -&gt; Result&lt;DetectionResult&gt; {
+        ensure!(self.model.mode == "auto", "只有 YOLOE 支持分割");
+        self.run(image, true)
+    }
+}
+impl Engine {
+    fn run(&amp;mut self, image: &amp;RgbImage, masks: bool) -&gt; Result&lt;DetectionResult&gt; {
+        let t = Instant::now();
+        let timestamp_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
+        let (width, height) = image.dimensions();
+        ensure!(width &gt; 0 &amp;&amp; height &gt; 0, "空图像");
+        let o = &amp;self.options;
+        let (detections, preprocess, inference) = if self.model.mode == "auto" {
+            yolo::detect(&amp;mut self.session, image, &amp;self.labels, o, masks)?
+        } else {
+            let (raw, p, i) = dino::detect(&amp;mut self.session, image, &amp;o.classes, o.threshold)?;
+            (nms(raw, o.iou, o.agnostic), p, i)
+        };
+        let total = ms(t);
+        Ok(DetectionResult {
+            model: self.model.name.clone(),
+            version: self.model.version.clone(),
+            provider: self.provider.clone(),
+            timestamp_ms,
+            width,
+            height,
+            detections,
+            timing_ms: Timing {
+                total,
+                inference,
+                preprocess,
+                postprocess: (total - inference - preprocess).max(0.),
+            },
+        })
+    }
+}</code></pre>
+<p>现在手算耗时。总计 82 ms，预处理 12 ms，推理 65 ms，余下 5 ms 记在后处理。这是差值，包含框架开销，且不包含网络和锁前等待。若客户端量到 300 ms，不能直接宣称网络花了 218 ms。</p>
+<p><strong>追加 <code>factory/src/lib.rs</code></strong></p>
+<pre><code class="language-rust ignore">#[test]
+fn suppression() {
+    let mut d = Detection {
+        mask: None,
+        anchor: 0,
+        class_id: 0,
+        label: "a".into(),
+        confidence: 0.9,
+        bbox: BoundingBox {
+            x1: 1.,
+            x2: 5.,
+            y1: 0.,
+            y2: 4.,
+        },
+    };
+    let mut v = vec![d.clone(), d.clone()];
+    d.class_id = 1;
+    v.push(d.clone());
+    d.confidence = f32::NAN;
+    v.push(d);
+    assert_eq!(nms(v.clone(), 0.5, false).len(), 2);
+    assert_eq!(nms(v, 0.5, true).len(), 1);
+}
+impl Engine {
+    pub fn set_classes(&amp;mut self, classes: Vec&lt;String&gt;) -&gt; Result&lt;()&gt; {
+        ensure!(
+            self.model.mode == "open-vocabulary" &amp;&amp; !classes.is_empty(),
+            "需要动态词表模型和非空类别"
+        );
+        self.options.classes = classes;
+        Ok(())
+    }
+}
+
+impl Detection {
+    /// pplcore-rs 1.7.103 core::data::Rect::from_vec 的参数。水平框角度为零。
+    pub fn pplcore_rect(&amp;self) -&gt; [f32; 6] {
+        let b = &amp;self.bbox;
+        [self.confidence, b.x1, b.y1, b.x2, b.y2, 0.]
+    }
+}
+
+/// 原图坐标中的局部掩码。行优先 RLE，从背景开始交替计数。
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct InstanceMask {
+    pub x: u32,
+    pub y: u32,
+    pub width: u32,
+    pub height: u32,
+    pub area: u32,
+    pub counts: Vec&lt;u32&gt;,
+}
+impl InstanceMask {
+    pub fn cutout(&amp;self, image: &amp;RgbImage) -&gt; Result&lt;image::RgbaImage&gt; {
+        ensure!(
+            self.width &gt; 0
+                &amp;&amp; self.height &gt; 0
+                &amp;&amp; self.x as u64 + self.width as u64 &lt;= image.width() as u64
+                &amp;&amp; self.y as u64 + self.height as u64 &lt;= image.height() as u64,
+            "掩码越界"
+        );
+        let size = self
+            .width
+            .checked_mul(self.height)
+            .context("掩码尺寸溢出")?;
+        let mut output = image::RgbaImage::new(self.width, self.height);
+        let mut pos = 0u32;
+        for (index, &amp;n) in self.counts.iter().enumerate() {
+            ensure!(n &lt;= size - pos, "无效 RLE");
+            if index % 2 == 1 {
+                for offset in pos..pos + n {
+                    let (x, y) = (offset % self.width, offset / self.width);
+                    let [r, g, b] = image.get_pixel(x + self.x, y + self.y).0;
+                    output.put_pixel(x, y, image::Rgba([r, g, b, 255]));
+                }
+            }
+            pos += n;
+        }
+        ensure!(pos == size, "RLE 长度错误");
+        Ok(output)
+    }
+}</code></pre>
+<p>检查 set_classes，写下什么模式允许换词，空列表为什么必须报错。再检查框导出函数，确认首项是分数。若下游要求宽高，却传入了右下角坐标，越靠右下方的目标尺寸误差就越大。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="factory.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="adapter.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="factory.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="adapter.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="handbook/lab-4d7afc39.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
